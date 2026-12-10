@@ -1,19 +1,36 @@
-# BINAD-PRE geospatial workbench
+# BINAD-PRE desktop review workbench
 
-This initial desktop application supports offline source intake and review. Start it from this folder with `py -3 binad.py` on Windows or `python3 binad.py` on Linux. It requires Python 3.9+ with Tk, a graphical desktop and SQLite. On Debian-family Linux distributions Tk is available as `python3-tk`.
+Start with `py -3 binad.py` on Windows or `python3 binad.py` on Linux. Requires Python 3.9+ with Tk, SQLite and a graphical session. Debian-family Linux distributions provide Tk in `python3-tk`. No server or account is needed.
 
-Use **Import GeoJSON** to load a WGS84 FeatureCollection up to 4 MB. Select a source layer to inspect its full extent, import time, feature count, checksum and review notes. The view shows longitude and latitude on linear axes. Distance, area, polygon validity, antimeridian handling and altitude semantics require further GIS work. Review notes are stored with the selected source. Reimporting the same bytes reuses the existing entry.
+## Using a project
 
-The catalog stores the original bytes in SQLite under the user's local application data directory. **Back up catalog** creates a consistent SQLite snapshot at a new path. To restore, close the application and copy the snapshot into the BINAD-PRE application data directory as catalog.sqlite3 after preserving any existing database.
+The default workspace opens the original catalog in the user's local application data directory. Existing source files and notes remain accessible. Create separate SQLite project files through **Workspace → New project**. Use **Open project** for an existing project or backup. The project UUID persists across renaming. Changes appear in the revision journal. Project owner and reviewer names are descriptive, without authentication.
 
-## Engineering review
+| Screen | Implemented operation |
+| --- | --- |
+| 01 Workspace | Create, reopen and rename projects, set owner, inspect journal |
+| 02 Area of interest | Select polygon sources, inspect coordinate extent, register vertical reference and uncertainty |
+| 03 Source catalog | Import and preview WGS84 GeoJSON up to 4 MB, retain bytes and SHA-256, annotate and back up |
+| 04 Terrain and environment | Inspect ASCII grid dimensions, min/max/mean and missing cells, save findings and source digest |
+| 05 Boundary review | Register restriction authority and permission status |
+| 06 Fleet inventory | Record vehicle identity, hardware revision and inspection status |
+| 07 Sensor calibration | Record serial, certificate and expiry; flag expired certificates during validation |
+| 08 Sector review | Record sector ownership and boundary comments against a source |
+| 09 Coverage evidence | Review independent search and survey evidence states |
+| 10 Observation review | Record human assessment of observation references |
+| 11 Delivery policy review | Track policy document review status |
+| 12 Coordination review | Track human review items and dispositions |
+| 13 Communications and offline policy | Record a contact role, offline procedure and tabletop review status |
+| 14 Contingency and recovery | Record scenario, response procedure and exercise status |
+| 15 Validation | Check database integrity, foreign keys, source hashes, metadata, missing records and calibration expiry; show stale results after edits |
+| 16 Archive and debrief | Record debrief events and export a consistent unsigned evidence ZIP with manifest, original GeoJSON, records, review notes, validation findings and journal |
 
-| Manuscript | Implication for implementation | Current coverage |
-| --- | --- | --- |
-| BINAD-44 architecture | PRE works on pre-mission evidence. VISTA and Volk own separate onboard responsibilities. | Offline source inspection only. |
-| PRE software development master | Sixteen screens span intake through assurance, signing and debrief. Provenance must survive export and revision. | Partial coverage of the workspace and source QA screens. Original bytes, content identity, review history and database snapshots are implemented. |
-| PRE ML/DL development master | The 19 proposed model services require representative data, calibration and independent evaluation. | No model weights or validation corpus were supplied. The viewer uses deterministic geometry parsing. |
+The map uses longitude and latitude on linear axes. Grid statistics retain source units. The evidence archive is for human review. A SQLite snapshot from screen 03 can be reopened directly.
 
-Further desktop engineering includes project isolation, worker-process ingestion, raster and GeoPackage support, CRS transformations, georeferencing uncertainty, calibration records, signed evidence archives and debrief tooling. Windows and Linux installer builds, native UI testing and scale benchmarks are outstanding.
+## Implementation scope
 
-The GeoJSON parser supports a restricted coordinate and geometry subset of [RFC 7946](https://www.rfc-editor.org/rfc/rfc7946). Catalog snapshots use SQLite's [online backup mechanism](https://www.sqlite.org/backup.html).
+These screens implement offline review portions of the three research manuscripts. Remaining geospatial product work includes robust polygon topology, projected coordinate transforms, GeoTIFF/GeoPackage ingestion and georeferencing. The software lacks operational allocation, route planning, target tracking, payload delivery, flight simulation, vehicle deployment, signed mission packages and aircraft interfaces. ML model training and qualification, hardware validation, access control, packaged installers and full manuscript acceptance testing remain outstanding.
+
+## Tests
+
+Run `python -m unittest -v test_project` for backend checks and `python smoke_desktop.py` in a graphical session to open all 16 screens. GitHub Actions defines Linux and Windows jobs for both checks.

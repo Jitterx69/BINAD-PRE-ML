@@ -3,15 +3,13 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
-from catalog import Catalog, unpack
+from catalog import unpack
 
 
 class Workbench:
     def __init__(self, root, catalog):
         self.root, self.catalog = root, catalog
         self.paths = []
-        root.title("BINAD-PRE | Geospatial review")
-        root.geometry("980x620")
         bar = ttk.Frame(root, padding=6)
         bar.pack(fill="x")
         for title, action in [("Import GeoJSON", self.ingest), ("Add review note", self.note),
@@ -38,8 +36,9 @@ class Workbench:
         self.tree.delete(*self.tree.get_children())
         for i, name in self.catalog.layers():
             self.tree.insert("", "end", iid=str(i), text=name)
-        if key:
-            self.tree.selection_set(str(key))
+        items = self.tree.get_children()
+        if items:
+            self.tree.selection_set(str(key) if key else items[0])
 
     def ingest(self):
         path = filedialog.askopenfilename(filetypes=[("GeoJSON", "*.geojson *.json"), ("All files", "*")])
@@ -102,5 +101,6 @@ class Workbench:
 if __name__ == "__main__":
     root = tk.Tk()
     base = os.environ.get("LOCALAPPDATA") or os.environ.get("XDG_DATA_HOME") or Path.home()/".local"/"share"
-    Workbench(root, Catalog(Path(base)/"BINAD-PRE"/"catalog.sqlite3"))
+    from desktop import Desktop
+    Desktop(root, Path(base) / "BINAD-PRE", Workbench)
     root.mainloop()
